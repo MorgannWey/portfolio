@@ -21,7 +21,10 @@ Paste the exact prompts that shaped the extension. Include the customized extens
 
 > I am creating a regression case study in R and Quarto. My question is whether sleep time affects GPA in first year college freshmen. The response is GPA, the main predictors are total sleep time, daytime sleep, bedtime consistency, midpoint sleep, and gender, and my course-based core model is (in R code) lm(formula = term_gpa ~ demo_gender + bedtime_mssd + TotalSleepTime + midpoint_sleep + daytime_sleep, data = sleep_data). My main result so far is that there seems to be some slight association. I found this limitation: since GPA is capped out at 4.0, so there is a hard line at 4.0. Also, since the majority of students got between 6 and 8 our of sleep per night we don't have as much data about the extremes. Suggest three feasible extensions that keep the core analysis connected to regression methods taught in my class. One option may be a model not taught in class used as a comparator. For each, explain how it strengthens the same research question, how its result would enter the final case study, the implementation steps, and two ways I could verify it. Do not choose for me. Please list the pros and cons of each selection. 
 
-> Replace with another exact prompt, if needed.
+> Ok we want to use Tobit regression for our extension. Can you walk me through the R code and steps needed to use it?
+>So in this case the data is capped enough to make Tobit a useful model?
+>Where should I Divide by 60 so its in terms of hours?
+
 
 ## My decisions
 
