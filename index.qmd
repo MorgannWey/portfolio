@@ -227,6 +227,19 @@ Data downloaded from <https://cmustatistics.github.io/data-repository/psychology
 **AI Use:** [AI-use record](ai-use.qmd)
 
 **Other sources:** Cite package documentation, articles, code, and other sources that materially informed the work.
+**Data:**
+
+Citation: J.D. Creswell,M.J. Tumminia,S. Price,Y. Sefidgar,S. Cohen,Y. Ren,J. Brown,A.K. Dey,J.M. Dutcher,D. Villalba,J. Mankoff,X. Xu,K. Creswell,A. Doryab,S. Mattingly,A. Striegel,D. Hachen,G. Martinez, & M.C. Lovett, Nightly sleep duration predicts grade point average in the first year of college, Proc. Natl. Acad. Sci. U.S.A. 120 (8) e2209123120, <https://doi.org/10.1073/pnas.2209123120> (2023).
+
+Study accessible at <https://www.pnas.org/doi/10.1073/pnas.2209123120.>
+
+Data downloaded from <https://cmustatistics.github.io/data-repository/psychology/cmu-sleep.html>
+
+**Repository:** <https://github.com/MorgannWey/portfolio.git>
+
+**AI Use:** [AI-use record](ai-use.qmd)
+
+**Other sources:** Cite package documentation, articles, code, and other sources that materially informed the work.
 
 <https://datasciencebook.ca/reading.html>
 
