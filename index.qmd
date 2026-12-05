@@ -28,7 +28,7 @@ sleep_data <- read_csv(
     "https://raw.githubusercontent.com/MorgannWey/portfolio/main/cmu-sleep.csv"
 )
 
-sleep_fit1 <- lm(term_gpa ~ demo_gender + bedtime_mssd + TotalSleepTime + midpoint_sleep + daytime_sleep + demo_gender*TotalSleepTime + demo_gender:bedtime_mssd + demo_gender:midpoint_sleep + demo_gender:daytime_sleep, data = sleep_data)
+sleep_fit1 <- lm(term_gpa ~ demo_gender + bedtime_mssd + TotalSleepTime + midpoint_sleep + daytime_sleep + demo_gender:TotalSleepTime + demo_gender:bedtime_mssd + demo_gender:midpoint_sleep + demo_gender:daytime_sleep, data = sleep_data)
 
 summary(sleep_fit1)
 # Load packages and data, document preparation, and fit the baseline.
@@ -89,5 +89,7 @@ Data downloaded from <https://cmustatistics.github.io/data-repository/psychology
 **Other sources:** Cite package documentation, articles, code, and other sources that materially informed the work.
 
 <https://datasciencebook.ca/reading.html>
+
+https://docs.github.com/en/desktop/overview/creating-your-first-repository-using-github-desktop
 
 (more citations to come in our final upload)

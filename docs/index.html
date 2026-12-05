@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Morgan Weyland | Cosette Arnoldsen | Isaac Smith">
-<meta name="dcterms.date" content="2026-11-10">
+<meta name="dcterms.date" content="2026-12-05">
 <meta name="description" content="Students at Brigham Young University analyze sleep and GPA data to determine the relationship between sleep habits and GPA for first-year university students in the United States, including analyzing the effect of gender on the prediction.">
 
 <title>Analyzing the Relationship Between Sleep Habits and GPA for First-Year College Students – STAT 330 Portfolio</title>
@@ -2641,7 +2641,7 @@ vertical-align: -.125em;
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 10, 2026</p>
+      <p class="date">December 5, 2026</p>
     </div>
   </div>
   
@@ -2683,7 +2683,7 @@ Tip
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;https://raw.githubusercontent.com/MorgannWey/portfolio/main/cmu-sleep.csv&quot;</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>sleep_fit1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(term_gpa <span class="sc">~</span> demo_gender <span class="sc">+</span> bedtime_mssd <span class="sc">+</span> TotalSleepTime <span class="sc">+</span> midpoint_sleep <span class="sc">+</span> daytime_sleep <span class="sc">+</span> demo_gender<span class="sc">*</span>TotalSleepTime <span class="sc">+</span> demo_gender<span class="sc">:</span>bedtime_mssd <span class="sc">+</span> demo_gender<span class="sc">:</span>midpoint_sleep <span class="sc">+</span> demo_gender<span class="sc">:</span>daytime_sleep, <span class="at">data =</span> sleep_data)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>sleep_fit1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(term_gpa <span class="sc">~</span> demo_gender <span class="sc">+</span> bedtime_mssd <span class="sc">+</span> TotalSleepTime <span class="sc">+</span> midpoint_sleep <span class="sc">+</span> daytime_sleep <span class="sc">+</span> demo_gender<span class="sc">:</span>TotalSleepTime <span class="sc">+</span> demo_gender<span class="sc">:</span>bedtime_mssd <span class="sc">+</span> demo_gender<span class="sc">:</span>midpoint_sleep <span class="sc">+</span> demo_gender<span class="sc">:</span>daytime_sleep, <span class="at">data =</span> sleep_data)</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(sleep_fit1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
@@ -2691,7 +2691,7 @@ Tip
 <pre><code>
 Call:
 lm(formula = term_gpa ~ demo_gender + bedtime_mssd + TotalSleepTime + 
-    midpoint_sleep + daytime_sleep + demo_gender * TotalSleepTime + 
+    midpoint_sleep + daytime_sleep + demo_gender:TotalSleepTime + 
     demo_gender:bedtime_mssd + demo_gender:midpoint_sleep + demo_gender:daytime_sleep, 
     data = sleep_data)
 
@@ -2780,6 +2780,7 @@ F-statistic: 6.679 on 9 and 621 DF,  p-value: 3.709e-09</code></pre>
 <p><strong>AI Use:</strong> <a href="./ai-use.html">AI-use record</a></p>
 <p><strong>Other sources:</strong> Cite package documentation, articles, code, and other sources that materially informed the work.</p>
 <p><a href="https://datasciencebook.ca/reading.html" class="uri">https://datasciencebook.ca/reading.html</a></p>
+<p>https://docs.github.com/en/desktop/overview/creating-your-first-repository-using-github-desktop</p>
 <p>(more citations to come in our final upload)</p>
 
 
