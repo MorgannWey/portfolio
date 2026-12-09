@@ -25,9 +25,12 @@ Our data source is from a study that tracked sleep data and GPA for first-year s
 ```{r}
 library(tidyverse)
 library(car)
+# load in data
 sleep_data <- read_csv(
     "https://raw.githubusercontent.com/MorgannWey/portfolio/main/cmu-sleep.csv"
 )
+
+########## Initial EDA ##########
 
 sleep_fit1 <- lm(term_gpa ~ demo_gender + bedtime_mssd + TotalSleepTime + midpoint_sleep + daytime_sleep + demo_gender*TotalSleepTime + demo_gender:bedtime_mssd + demo_gender:midpoint_sleep + demo_gender:daytime_sleep, data = sleep_data)
 
@@ -50,7 +53,24 @@ sleep_data |>
     y = "End of term GPA",
     color = "Gender"
   )
+
+# What's the slope and intercept?
+sleep_data |>
+  mutate(hours = TotalSleepTime/60) |>
+  lm(term_gpa ~ hours, data = _) |>
+  coef()
+
+summary(lm(sleep_data))
+
+########## End of EDA ##########
+
 ```
+
+Essentially, we're analyzing whether sleep has an effect on GPA, using many different measures of sleep. So first, we graph a single, simple measure of sleep-- hours of sleep per night in the first month of the term with the end of term GPA. Fitting this with a linear model, we see a slight positive correlation (0.123) between the two. The p-value of <2.2e-16 < $\alpha= 0.05$, so the model helps. This alligns with logic: more sleep aids in higher grades.
+
+We further explored by making a simple model with all the variables that measured sleep, plus gender, to see there were any differences for different levels of that categorical variable. The significant predictors at $\alpha = 0.05$ were TotalSleepTime, midpoint_sleep, daytime_sleep, and the gender:midpoint_sleep interaction. However, all the Beta estimates were very small: none of the largest three, which were over 10 or 100 times the next largest estimate, were significant. However, something in this model is valuable for prediction, since it's p-value of 3.709e-09 < $\alpha = 0.05$. This model had a lot of noise, so our next steps are to narrow down the predictors.
+
+Additionally, the 4.0 GPA cap as the highest you can get messes with the regression. An AI-assisted Tobit regression would address this problem.
 
 ## Going beyond the baseline
 
@@ -65,7 +85,7 @@ Many of the predictors chosen are different measures of sleep. For example, midp
 ```{r}
 # plot to look for multicollinearity
 mcsleepdf <- sleepdf[, -1] # take out gender bc it's not numerical
-corrplot::corrplot(cor(multi_plot), method = "circle", type = "upper", diag = FALSE)
+corrplot::corrplot(cor(mcsleepdf), method = "circle", type = "upper", diag = FALSE)
 cor(mcsleepdf$TotalSleepTime, mcsleepdf$midpoint_sleep) # 0.3
 cor(mcsleepdf$TotalSleepTime, mcsleepdf$daytime_sleep)# 0.29
 cor(mcsleepdf$bedtime_mssd, mcsleepdf$midpoint_sleep) # 0.4
@@ -103,6 +123,8 @@ library(knitr) # Clean tables for Quarto
 sleep_data <- read_csv(
     "https://raw.githubusercontent.com/MorgannWey/portfolio/main/cmu-sleep.csv",
      na = c("", " ", "NA")) |>
+
+
 drop_na(term_gpa, demo_gender, bedtime_mssd, TotalSleepTime, midpoint_sleep, daytime_sleep) |>
 mutate(
 demo_gender = factor(demo_gender),
@@ -139,8 +161,8 @@ tobit_model <- tobit(
 term_gpa ~ demo_gender + bedtime_mssd + TotalSleepTime_hrs + midpoint_sleep_hrs + daytime_sleep_hrs,
 left = -Inf, right = 4, data = sleep_data
 )
-summary(core_model_hrs)
-summary(tobit_model_hrs)
+summary(core_model)
+summary(tobit_model)
 
 #| label: tbl-ols-vs-tobit
 #| tbl-cap: "Comparison of Core OLS and Right-Censored Tobit Estimates (N = 631)"
@@ -191,6 +213,54 @@ color = "GPA Status",
 title = "Observed Term GPA with OLS (Blue) vs. Tobit Expected (Green) Fits"
 ) +
 theme_minimal()
+
+
+#| label: check-predictions
+# Helper function to compute Tobit expected observed GPA (capped at 4.0)
+tobit_obs_pred <- function(model, newdata = NULL, cap = 4.0) {
+  mu <- if (is.null(newdata)) {
+    predict(model)
+  } else {
+    predict(model, newdata = newdata)
+  }
+  sigma <- model$scale
+  z     <- (cap - mu) / sigma
+  mu * pnorm(z) - sigma * dnorm(z) + cap * (1 - pnorm(z))
+}
+
+# --- Part 1: Check predictions on the observed sample (N = 631) ---
+
+pred_check <- sleep_data |>
+mutate(
+ols_pred = predict(core_model),
+tobit_latent = predict(tobit_model),
+tobit_observed = tobit_obs_pred(tobit_model)
+) |>
+summarise(
+max_ols = max(ols_pred),
+n_ols_over_4 = sum(ols_pred > 4.0),
+max_tobit_obs = max(tobit_observed),
+n_tobit_over_4 = sum(tobit_observed > 4.0)
+)
+pred_check
+# --- Part 2: Stress-test with an extreme student profile ---
+
+# Example: 10 hrs total sleep (600 min), early 3 AM midpoint (180 min), 0 daytime sleep
+
+extreme_student <- tibble(
+demo_gender = factor("0", levels = levels(sleep_data$demo_gender)),
+bedtime_mssd = 0,
+TotalSleepTime_hrs = 10,
+midpoint_sleep_hrs = 3,
+daytime_sleep_hrs = 0
+)
+tibble(
+Model = c("Core OLS", "Tobit (Expected Observed)"),
+Predicted_GPA = c(
+predict(core_model, newdata = extreme_student),
+tobit_obs_pred(tobit_model, newdata = extreme_student)
+)
+)
 
 ```
 
