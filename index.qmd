@@ -6,7 +6,7 @@ date: last-modified
 description: "Students at Brigham Young University analyze sleep and GPA data to determine the relationship between sleep habits and GPA for first-year university students in the United States, including analyzing the effect of gender on the prediction."
 ---
 
-**Narrative word count:** Replace with a number from 750 to 1,000. 789
+**Narrative word count:** Replace with a number from 750 to 1,000. 
 
 ::: callout-tip
 This template suggests one way to tell the story. You may rename, combine, or reorder headings and add, remove, or move code chunks. Use plots, tables, selected model output, and prose in whatever combination best communicates your evidence. Keep every required part easy to find, use no more than four primary figures or tables, and delete this note and all bold prompts before submitting.
@@ -104,9 +104,8 @@ Additionally, the 4.0 GPA cap as the highest you can get messes with the regress
 
 **Use two STAT 330 method families. Give each part a descriptive heading that states the question or finding, not an assignment label. Explain why you chose each method, how you checked it, and what it adds to the answer.**
 
-### Replace with a question or finding
+### Do our predictors have high multicollinearity?
 
-Do our predictors have high multicollinearity?
 Many of the predictors chosen are different measures of sleep. For example, midpoint_sleep measures the average midpoint of bedtime and wake time, while we also look at daytime_sleep, which measures minutes napped outside the normal sleep episode. Presumably, a subject who napped more would have a later sleep midpoint. Is this the case? Are some of the chosen predictors redundant for measuring sleep and predicting GPA?
 
 **Present one method and its most useful evidence.**
@@ -126,9 +125,8 @@ vif(model1)
 
 The correlation plot showed no strong correlation. The strongest candidates were TotalSleepTime with midpoint_sleep and daytime_sleep, and bedtime_mssd with midpoint_sleep, but all their correlations are below 0.41, so we are not concerned with multicollinearity. Additionally, none of the VIF's are above 1.4, where the typical warning threshold is 10 or an average above 5, so we are not concerned at all with multicollinearity.
 
-### Replace with another question or finding
+### Are ALL the predictors significant?
 
-**Present a method from a different family and its most useful evidence. Combine this with the preceding subsection if that creates a clearer story.**
 
 ```{r}
 x <- as_tibble(sleep_fit1$x) #Extracting design matrix
@@ -341,6 +339,10 @@ Details are in the [AI-use record](ai-use.qmd).
 ## What this means
 
 **Answer the research question directly. Distinguish statistical evidence from practical importance, state the most consequential limitations, and suggest one sensible next step. Avoid causal claims unless the study design supports them.**
+
+After all our analyses, we found that good sleep habits are associated with a higher end of term GPA. Specifically, earlier midpoint sleep and higher total sleep time.
+The design had several limitations. The one we addressed was that GPA caps out at 4.0. The positive association suggests that GPA should increase as sleep increases, but once the model hits 4.0, students could get more sleep but there's nowhere for GPA to increase. Additionally, most students got between 5 and 8 hours of sleep, so our model is not very well trained on the extremes, and therefore doesn't predict them well. Lastly, GPA is dependent on many factors, and trying to predict it with just sleep data will never give us the full picture and a prediction that's too accurate. 
+In a similar vein, a helpful step would be to get more data. Getting more variables that likely influence a student's GPA could transform this model from slightly accurate to genuinely helpful in predicting.
 
 ## Data and code
 
