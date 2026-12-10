@@ -30,6 +30,7 @@ Paste the exact prompts that shaped the extension. Include the customized extens
 
 - **Accepted:** What useful advice did you use?
 We are planning on using tobit regression to help address the issue of there being a cap on the response at 4.0. 
+We took a lot of the advice about coding help and what the Tobit outcomes meant conceptually for our data set. It was very helpful in helping us come to conclusions about the usefulness of the Tobit model for our data. 
 
 - **Changed:** What did you adapt to fit your data or goals?  --> we will fill in these bottom two questions as we work on actually implementing the tobit regression. 
 - **Rejected or corrected:** What advice was unsuitable, unnecessary, or wrong?
@@ -38,8 +39,14 @@ We are planning on using tobit regression to help address the issue of there bei
 
 ## Independent verification
 
-1. **Check and result:** Our first check will be to calculate the proportion of students who got a 4.0 to see if the censoring on the response is substantial. If they are, we will make sure that the Tobit slope magnitudes are systematically larger than the ordinary least squares slopes that we got. 
+1. **Check and result:** Our first check will be to calculate the proportion of students who got a 4.0 to see if the censoring on the response is substantial an the Tobit regression is therefore warranted. 
+
+54 of the 631 students hits the 4.0 cap. This is 54/631 = 8.56% of the total students. This is a moderate amount of censoring that could bias our predicted Beta hats towards zero. Therefore, Tobit is warranted to check and see if the censoring could have a large effect on the predicted betas. 
+
+
 2. **Check and result:** Our second check will be to compare predicted values from the core model to the tobit model to ensure that the computer eliminates predictions that are greater than a GPA of 4.0.
+
+For our current data, the Tobit model does not predict any GPA above a 4.0. However, that is not surprising and I wanted to check if the tobit would censor the extreme sleep profiles to keep predictions less than a 4.0. So, I tested the tobit using an imaginary student who averaged 10 hours of sleep a night, had a 3am midpoint sleep, and zero daytime sleep. While our OLS model predicted a GPA of 4.05, the Tobit regression model predicted a GPA of 3.85, below our 4.0 threshold. Since the Tobit predictions stayed under the 4.0 cap for both in-sample predictions and an out of sample extreme sleep profile prediction, the Tobit cap appears to work. 
 
 Link or cite verification sources where appropriate. A second AI response does not count as independent verification.
 
