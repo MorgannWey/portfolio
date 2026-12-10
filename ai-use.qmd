@@ -53,7 +53,9 @@ Link or cite verification sources where appropriate. A second AI response does n
 ## Remaining limitation
 
 **State one important uncertainty, failure mode, or limitation that remains.**
-With this model, we are still not addressing the fact that we have less data about the extremes. 
+
+With this model, we are still not addressing the fact that we have less data about the extremes. The real life effect of sleep could be distributed non-linearly, possibly with a logistic-like curve that begins very low for students who get less than 4-5 hours of sleep. For these students, an extra hour of sleep probably would have a larger effect on GPA then students since every our brings them closer to the amount of sleep their brain needs to be able to process and learning new information. The effect of one extra hour of sleep for students who average about 8-9 hours of sleep where an extra hour is probably much less than sleep-deprived students. For these students, an extra hour of sleep probably does not have as big of an effect on the ability of their mind to absorb their classwork. 
+
 
 ## Other AI use, if any
 10/23/2026: AI was used to help create the graphic included in our project proposal.
@@ -65,3 +67,5 @@ With this model, we are still not addressing the fact that we have less data abo
 12/9/2026: Looking up which package contains the bptest() function
 
 **Briefly disclose earlier debugging, proofreading, or other AI assistance. Write “None” if there was no other use.**
+
+We used AI to verify our conclusion paragraphs about our Tobit regression findings were accurate and not saying any untrue information. 
