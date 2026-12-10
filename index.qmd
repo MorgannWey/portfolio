@@ -24,19 +24,81 @@ Our data source is from a study that tracked sleep data and GPA for first-year s
 
 ```{r}
 library(tidyverse)
+library(bestglm)
+library(car)
+library(lmtest)
+# load in data
 sleep_data <- read_csv(
     "https://raw.githubusercontent.com/MorgannWey/portfolio/main/cmu-sleep.csv"
 )
 
-sleep_fit1 <- lm(term_gpa ~ demo_gender + bedtime_mssd + TotalSleepTime + midpoint_sleep + daytime_sleep + demo_gender:TotalSleepTime + demo_gender:bedtime_mssd + demo_gender:midpoint_sleep + demo_gender:daytime_sleep, data = sleep_data)
+########## Initial EDA ##########
+
+# filter out predictors we won't look at and drop NAs for gender (hard to categorize)
+sleep_df <- sleep_data[, -c(1,2,3,4,6,10,12,14,15)] |> drop_na(demo_gender)
+
+sleep_fit1 <- lm(term_gpa ~ bedtime_mssd + TotalSleepTime + midpoint_sleep + daytime_sleep + demo_gender:TotalSleepTime + demo_gender:bedtime_mssd + demo_gender:midpoint_sleep + demo_gender:daytime_sleep, data = sleep_df, x = TRUE, y = TRUE)
+
+########## Checking LINE assumptions ##########
+
+# Linearity
+avPlots(sleep_fit1)
+plot(sleep_fit1, which = 1)
+
+# Independence
+# We assume that the individual data points are relatively independent. 
+
+# Normality
+plot(sleep_fit1, which = 2)
+hist(resid(sleep_fit1))
+shapiro.test(resid(sleep_fit1))
+
+# Equal Variance
+plot(sleep_fit1, which = 1)
+bptest(sleep_fit1)
+
+########## Checking Influential Observations (Cook's Distance) ##########
+
+cooks.distance(sleep_fit1)
+boxplot(cooks.distance(sleep_fit1))
+median(cooks.distance(sleep_fit1))
+max(cooks.distance(sleep_fit1))
+
+plot(sleep_fit1, which = 5)
 
 summary(sleep_fit1)
 # Load packages and data, document preparation, and fit the baseline.
 ```
 
 ```{r}
-# Show a primary figure or table only if it helps answer the question.
+sleep_df |> 
+  mutate(gender = factor(if_else(demo_gender == 0, "Male", "Female"))) |>
+  ggplot(mapping = aes(x = TotalSleepTime/60, y = term_gpa, color = gender)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = lm, color = "black") +
+  labs(
+    title = "Nightly Sleep vs GPA for College Freshmen",
+    x = "Average hours of sleep per night (first month of term)",
+    y = "End of term GPA",
+    color = "Gender"
+  )
+
+  # What's the slope and intercept?
+sleep_df |>
+  mutate(hours = TotalSleepTime/60) |>
+  lm(term_gpa ~ hours, data = _) |>
+  coef()
+
+summary(lm(sleep_df))
+
+########## End of EDA ##########
 ```
+
+Essentially, we're analyzing whether sleep has an effect on GPA, using many different measures of sleep. So first, we graph a single, simple measure of sleep-- hours of sleep per night in the first month of the term with the end of term GPA. Fitting this with a linear model, we see a slight positive correlation (0.123) between the two. The p-value of <2.2e-16 < $\alpha= 0.05$, so the model helps. This alligns with logic: more sleep aids in higher grades.
+
+We further explored by making a simple model with all the variables that measured sleep, plus gender, to see there were any differences for different levels of that categorical variable. The significant predictors at $\alpha = 0.05$ were TotalSleepTime, midpoint_sleep, daytime_sleep, and the gender:midpoint_sleep interaction. However, all the Beta estimates were very small: none of the largest three, which were over 10 or 100 times the next largest estimate, were significant. However, something in this model is valuable for prediction, since it's p-value of 3.709e-09 < $\alpha = 0.05$. This model had a lot of noise, so our next steps are to narrow down the predictors.
+
+Additionally, the 4.0 GPA cap as the highest you can get messes with the regression. An AI-assisted Tobit regression would address this problem.
 
 ## Going beyond the baseline
 
@@ -44,18 +106,64 @@ summary(sleep_fit1)
 
 ### Replace with a question or finding
 
+Do our predictors have high multicollinearity?
+Many of the predictors chosen are different measures of sleep. For example, midpoint_sleep measures the average midpoint of bedtime and wake time, while we also look at daytime_sleep, which measures minutes napped outside the normal sleep episode. Presumably, a subject who napped more would have a later sleep midpoint. Is this the case? Are some of the chosen predictors redundant for measuring sleep and predicting GPA?
+
 **Present one method and its most useful evidence.**
 
 ```{r}
-# Analysis code for this part.
+# plot to look for multicollinearity
+mcsleepdf <- sleep_df[, -1] # take out gender bc it's not numerical
+corrplot::corrplot(cor(mcsleepdf), method = "circle", type = "upper", diag = FALSE)
+cor(mcsleepdf$TotalSleepTime, mcsleepdf$midpoint_sleep)  # 0.3
+cor(mcsleepdf$TotalSleepTime, mcsleepdf$daytime_sleep)  # 0.29
+cor(mcsleepdf$bedtime_mssd, mcsleepdf$midpoint_sleep)  # 0.4
+
+# VIF
+model1 <- lm(term_gpa ~ ., data = mcsleepdf)
+vif(model1)
 ```
+
+The correlation plot showed no strong correlation. The strongest candidates were TotalSleepTime with midpoint_sleep and daytime_sleep, and bedtime_mssd with midpoint_sleep, but all their correlations are below 0.41, so we are not concerned with multicollinearity. Additionally, none of the VIF's are above 1.4, where the typical warning threshold is 10 or an average above 5, so we are not concerned at all with multicollinearity.
 
 ### Replace with another question or finding
 
 **Present a method from a different family and its most useful evidence. Combine this with the preceding subsection if that creates a clearer story.**
 
 ```{r}
-# Analysis code for this part.
+x <- as_tibble(sleep_fit1$x) #Extracting design matrix
+y <- sleep_fit1$y #Extracting response vector
+design_response <- x |> mutate(term_gpa = y) |> select(-1) |> as.data.frame()
+colnames(design_response) <- c("bedtime_mssd", "TotalSleepTime", "midpoint_sleep", "daytime_sleep", "demo_gender_interact_TotalSleepTime", "demo_gender_interact_bedtime_mssd", "demo_gender_interact_midpoint_sleep", "demo_gender_interact_daytime_sleep", "term_gpa")
+
+best_subsets <- bestglm(design_response, IC = "CV", method = "exhaustive", CVArgs = list(Method = "HTF", K = 10, REP = 10), TopModels = 5)
+best_subsets1 <- bestglm(design_response, IC = "AIC", method = "exhaustive", TopModels = 5)
+best_subsets2 <- bestglm(design_response, IC = "CV", method = "exhaustive", TopModels = 5)
+best_subsets_mod <- best_subsets$BestModel
+summary(best_subsets_mod)
+
+B <- 500
+n <- nrow(design_response)
+rmse_matrix <- matrix(NA, nrow = B, ncol = 4)
+colnames(rmse_matrix) <- c("Baseline", "Intercept-only", "AIC", "Delete-d CV")
+
+for(b in 1:B){
+    test_index <- sample(1:n, floor(0.1 * n))
+    test_data <- design_response |> slice(test_index)
+    training_data <- design_response |> slice(-test_index)
+
+    fit1 <- lm(term_gpa ~ bedtime_mssd + TotalSleepTime + midpoint_sleep + daytime_sleep + demo_gender_interact_TotalSleepTime + demo_gender_interact_bedtime_mssd + demo_gender_interact_midpoint_sleep + demo_gender_interact_daytime_sleep, data = training_data)  # baseline mod
+    fit2 <- lm(term_gpa ~ 1, data = training_data)  # intercept only mod
+    fit3 <- lm(term_gpa ~ bedtime_mssd + TotalSleepTime + midpoint_sleep + daytime_sleep + demo_gender_interact_TotalSleepTime +  demo_gender_interact_midpoint_sleep, data = training_data)  # AIC best subsets mod
+    fit4 <- lm(term_gpa ~ TotalSleepTime + midpoint_sleep, data = training_data)  # delete d CV best subsets mod
+
+    rmse_matrix[b, 1] <- sqrt(mean((predict(fit1, test_data) - test_data$term_gpa)^2))
+    rmse_matrix[b, 2] <- sqrt(mean((predict(fit2, test_data) - test_data$term_gpa)^2))
+    rmse_matrix[b, 3] <- sqrt(mean((predict(fit3, test_data) - test_data$term_gpa)^2))
+    rmse_matrix[b, 4] <- sqrt(mean((predict(fit4, test_data) - test_data$term_gpa)^2))
+}
+boxplot(rmse_matrix)
+colMeans(rmse_matrix)
 ```
 
 ## A new direction with AI
@@ -63,8 +171,168 @@ summary(sleep_fit1)
 **Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
 
 ```{r}
-# Implement the verified extension or show its most useful result.
+
+#| label: setup-tobit
+#| message: false
+#| warning: false
+
+library(AER) # Contains tobit()
+library(knitr) # Clean tables for Quarto
+# Load data and convert blank whitespace to NA
+
+sleep_data <- read_csv(
+    "https://raw.githubusercontent.com/MorgannWey/portfolio/main/cmu-sleep.csv",
+     na = c("", " ", "NA")) |>
+
+
+drop_na(term_gpa, demo_gender, bedtime_mssd, TotalSleepTime, midpoint_sleep, daytime_sleep) |>
+mutate(
+demo_gender = factor(demo_gender),
+TotalSleepTime_hrs = TotalSleepTime / 60,
+daytime_sleep_hrs = daytime_sleep / 60,
+midpoint_sleep_hrs = midpoint_sleep / 60
+)
+# Check censoring proportion at the 4.0 ceiling
+
+censor_summary <- sleep_data |>
+summarise(
+total_students = n(),
+Students_at_4.0 = sum(term_gpa >= 4.0),
+pct_at_4.0 = mean(term_gpa >= 4.0) * 100
+)
+censor_summary
+
+#| label: fit-models
+# Divide minute columns by 60 first
+
+sleep_data <- sleep_data |>
+mutate(
+TotalSleepTime_hrs = TotalSleepTime / 60,
+midpoint_sleep_hrs = midpoint_sleep / 60,
+daytime_sleep_hrs = daytime_sleep / 60
+)
+#Refit using the _hrs columns
+
+core_model <- lm(
+term_gpa ~ demo_gender + bedtime_mssd + TotalSleepTime_hrs + midpoint_sleep_hrs + daytime_sleep_hrs,
+data = sleep_data
+)
+tobit_model <- tobit(
+term_gpa ~ demo_gender + bedtime_mssd + TotalSleepTime_hrs + midpoint_sleep_hrs + daytime_sleep_hrs,
+left = -Inf, right = 4, data = sleep_data
+)
+summary(core_model)
+summary(tobit_model)
+
+#| label: tbl-ols-vs-tobit
+#| tbl-cap: "Comparison of Core OLS and Right-Censored Tobit Estimates (N = 631)"
+ols_coefs <- summary(core_model)$coefficients
+tob_coefs <- summary(tobit_model)$coefficients[1:nrow(ols_coefs), ] # Exclude Log(scale)
+comparison_tbl <- tibble(
+Predictor = rownames(ols_coefs),
+OLS_Est = ols_coefs[, "Estimate"],
+OLS_p = ols_coefs[, "Pr(>|t|)"],
+Tobit_Est = tob_coefs[, "Estimate"],
+Tobit_p = tob_coefs[, "Pr(>|z|)"],
+Pct_Change = (Tobit_Est - OLS_Est) / abs(OLS_Est) * 100
+)
+kable(comparison_tbl, digits = 5)
+
+#| label: fig-tobit-verification
+#| fig-cap: "Observed GPA vs. OLS and Tobit Expected Predictions"
+sigma_hat <- tobit_model$scale
+mu_hat <- predict(tobit_model) # Latent uncapped prediction
+z_c <- (4.0 - mu_hat) / sigma_hat
+sleep_data <- sleep_data |>
+mutate(
+ols_pred = predict(core_model),
+tobit_latent = mu_hat,
+# Expected observed GPA accounting for the 4.0 ceiling
+tobit_obs_exp = mu_hat * pnorm(z_c) - sigma_hat * dnorm(z_c) + 4.0 * (1 - pnorm(z_c)),
+is_censored = ifelse(term_gpa >= 4.0, "Censored (4.0)", "Uncensored (<4.0)")
+)
+#Check maximum predicted values
+
+sleep_data |>
+summarise(
+max_ols = max(ols_pred),
+max_tobit_latent = max(tobit_latent),
+max_tobit_obs = max(tobit_obs_exp)
+)
+#Plot OLS vs. Tobit censored predictions against Total Sleep Time (in hours)
+
+ggplot(sleep_data, aes(x = TotalSleepTime / 60, y = term_gpa)) +
+geom_point(aes(color = is_censored), alpha = 0.55) +
+geom_hline(yintercept = 4.0, linetype = "dashed", color = "firebrick") +
+geom_smooth(aes(y = ols_pred), method = "lm", se = FALSE, color = "steelblue", linewidth = 1) +
+geom_smooth(aes(y = tobit_obs_exp), method = "loess", se = FALSE, color = "darkgreen", linewidth = 1) +
+labs(
+x = "Average Total Sleep Time (Hours)",
+y = "Term GPA",
+color = "GPA Status",
+title = "Observed Term GPA with OLS (Blue) vs. Tobit Expected (Green) Fits"
+) +
+theme_minimal()
+
+
+#| label: check-predictions
+# Helper function to compute Tobit expected observed GPA (capped at 4.0)
+tobit_obs_pred <- function(model, newdata = NULL, cap = 4.0) {
+  mu <- if (is.null(newdata)) {
+    predict(model)
+  } else {
+    predict(model, newdata = newdata)
+  }
+  sigma <- model$scale
+  z     <- (cap - mu) / sigma
+  mu * pnorm(z) - sigma * dnorm(z) + cap * (1 - pnorm(z))
+}
+
+# --- Part 1: Check predictions on the observed sample (N = 631) ---
+
+pred_check <- sleep_data |>
+mutate(
+ols_pred = predict(core_model),
+tobit_latent = predict(tobit_model),
+tobit_observed = tobit_obs_pred(tobit_model)
+) |>
+summarise(
+max_ols = max(ols_pred),
+n_ols_over_4 = sum(ols_pred > 4.0),
+max_tobit_obs = max(tobit_observed),
+n_tobit_over_4 = sum(tobit_observed > 4.0)
+)
+pred_check
+# --- Part 2: Stress-test with an extreme student profile ---
+
+# Example: 10 hrs total sleep (600 min), early 3 AM midpoint (180 min), 0 daytime sleep
+
+extreme_student <- tibble(
+demo_gender = factor("0", levels = levels(sleep_data$demo_gender)),
+bedtime_mssd = 0,
+TotalSleepTime_hrs = 10,
+midpoint_sleep_hrs = 3,
+daytime_sleep_hrs = 0
+)
+tibble(
+Model = c("Core OLS", "Tobit (Expected Observed)"),
+Predicted_GPA = c(
+predict(core_model, newdata = extreme_student),
+tobit_obs_pred(tobit_model, newdata = extreme_student)
+)
+)
 ```
+
+With 54 of our 631 students (so ~9%) hitting the hard cap of 4.0, there was a visible line making us wonder
+if censoring was making our coefficient slopes unjustifiably smaller than they should be. Through running a right-
+censored Tobit regression model and comparing its results side by side with our original OLS regression findings, we found that
+there was some flattening because of the hard cap in our OLS model. Holding all other variables constant, the estimated effect of
+total sleep time increased from +0.075 observed GPA points per additional hour in OLS to +0.080 latent GPA points per additional
+hour in Tobit. Likewise, holding all other variables constant, the estimated effect of daytime sleep hours shifted downward by ~0.009
+GPA points per hour in Tobit compared to OLS, the effect of sleep midpoint hours shifted downward by ~0.004 GPA points per hour, and
+the effect of bedtime MSSD decreased by ~0.001 GPA points. These changes were relatively slight, however, and none of the coefficients
+changed signs or statistical significance. Therefore, due to simplicity in the model, we recommend staying with OLS regression
+for this particular data set.
 
 Details are in the [AI-use record](ai-use.qmd).
 
@@ -91,5 +359,11 @@ Data downloaded from <https://cmustatistics.github.io/data-repository/psychology
 <https://datasciencebook.ca/reading.html>
 
 https://docs.github.com/en/desktop/overview/creating-your-first-repository-using-github-desktop
+
+Lecture Slides
+
+HW 3
+
+R documentation
 
 (more citations to come in our final upload)
