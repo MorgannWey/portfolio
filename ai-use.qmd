@@ -39,7 +39,13 @@ We are planning on using tobit regression to help address the issue of there bei
 ## Independent verification
 
 1. **Check and result:** Our first check will be to calculate the proportion of students who got a 4.0 to see if the censoring on the response is substantial. If they are, we will make sure that the Tobit slope magnitudes are systematically larger than the ordinary least squares slopes that we got. 
+
+
+
+
 2. **Check and result:** Our second check will be to compare predicted values from the core model to the tobit model to ensure that the computer eliminates predictions that are greater than a GPA of 4.0.
+
+For our current data, the Tobit model does not predict any GPA above a 4.0. However, that is not surprising and I wanted to check if the tobit would censor the extreme sleep profiles to keep predictions less than a 4.0. So, I tested the tobit using an imaginary student who averaged 10 hours of sleep a night, had a 3am midpoint sleep, and zero daytime sleep. While our OLS model predicted a GPA of 4.05, the Tobit regression model predicted a GPA of 3.85, below our 4.0 threshold. Since the Tobit predictions stayed under the 4.0 cap for both in-sample predictions and an out of sample extreme sleep profile prediction, the Tobit cap appears to work. 
 
 Link or cite verification sources where appropriate. A second AI response does not count as independent verification.
 
