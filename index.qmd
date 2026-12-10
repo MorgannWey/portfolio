@@ -334,6 +334,8 @@ the effect of bedtime MSSD decreased by ~0.001 GPA points. These changes were re
 changed signs or statistical significance. Therefore, due to simplicity in the model, we recommend staying with OLS regression
 for this particular data set.
 
+In our current data set, neither the OLS nor the Tobit regression predicts any GPA above a 4.0. For model simplicity since the Tobit does not change the coefficients by an extreme order of magnitude, we choose to keep our current OLS model. However, if we were to have a data set with more extreme sleep profiles, we would select the Tobit regression since the OLS regression starts to predict GPA’s above a 4.0 at the extremes. 
+
 Details are in the [AI-use record](ai-use.qmd).
 
 ## What this means
