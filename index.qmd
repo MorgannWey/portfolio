@@ -10,11 +10,10 @@ description: "Students at Brigham Young University analyze sleep and GPA data to
 
 ## The question
 
-We're interested in creating a model that will help students understand what sleep habits are associated with higher or lower end-of-term GPA for a first-year university student. In addition to studying total sleep time, we wanted to look at other sleep habit variables such as when students are going to bed (average bedtime) and how much they're sleeping in the day and how that is associated with GPA. In addition, we wanted to examine the relationship between gender, sleep habits, and GPA to see whether the association between sleep habits and GPA differed by gender.
+We're interested in creating a model that will help students understand what sleep habits are associated with higher or lower end-of-term GPA for a first-year university student. In addition to studying total sleep time, we looked at other sleep habit variables such as average bedtime and daytime nap length, and how they are associated with GPA. In addition, we wanted to examine the relationship between gender, sleep habits, and GPA to see whether the association between sleep habits and GPA differed by gender.
 
-Our data source is from a study that tracked sleep data and GPA for first-year students at Carnegie Mellon, Notre Dame, and the University of Washington. One limitation is that the data did not come from a random sample of college students, so it may not be representative of the whole population.
+Data came from a study that tracked sleep data and GPA for first-year students at Carnegie Mellon, Notre Dame, and the University of Washington. One limitation is that the data did not come from a random sample of college students, so it may not be representative of the whole population.
 
-Units are defined as follows:
 ```{r}
 library(knitr)
 library(tibble)
@@ -35,7 +34,7 @@ kable(variables, caption = "Variable descriptions")
 
 ## What the baseline shows
 
-The first step is loading in and cleaning in our data. We're interested specifically in how sleep habits are associated with GPA and in the interaction effect of gender and sleep habits on GPA, so that's how we fit our baseline model.
+We're interested specifically in how sleep habits are associated with GPA and in the interaction effect of gender and sleep habits on GPA, so that's how we fit our baseline model.
 
 ```{r}
 # loading packages
@@ -72,16 +71,9 @@ sleep_fit1 <- lm(
 
 summary(sleep_fit1)
 ```
+In terms of LINE assumptions, our model appeared reasonably linear, likely essentially independent based on critical thinking, some skewness in the residual plot, and a pattern of greater to lesser spread in the fitted vs. residual plot (likely caused by hard cap of 4.0 GPA causing less variance for students with high values on measures that improve GPA). Despite the skewness of the residuals and uneven variance shown in the fitted vs. residual plot, we will proceed with caution and hope that our model will still be somewhat helpful despite not meeting all assumptions perfectly.
 
-The next step is to check our model LINE assumptions for our baseline model as well as checking if there are any influential observations.
-
-When looking at linearity, the model appeared reasonably linear in the AV plots, although the fitted vs residual plot showed a slight bit of curvature.
-
-We assume that the independence assumption is reasonably well met, although we acknowledge there could be some minor dependence based on the school the student went to and which study they were a part of. Overall, though, that shouldn't affect our assumption too badly.
-
-The histogram of residuals showed left skewness, but other than that it was at least unimodal and fairly bell-shaped. The normality assumption is not perfectly met, so we will proceed with caution.
-
-For equal variance, the fitted vs. residual pattern shows a clear pattern of greater spread on the left and tighter spread around the line on the right. This is likely due to the hard cap of GPA at 4.0, and students with high values on measures associated with high gpa thus having less variance in possible scores. Despite the uneven variance shown in the fitted vs. residual plot, we will proceed with caution and hope that our model will still be somewhat helpful despite not meeting all assumptions perfectly.
+When checking for influential observations, we found a couple of values with relatively high Cook's distance values. However, we decided that they reflected important data that should stay in our model, so we decided to include them anyway. For instance, we thought that the man who slept 3 hours per night and had a GPA of 1.7 was someone we should keep.
 
 ```{r}
 #| eval: false
@@ -103,12 +95,7 @@ shapiro.test(resid(sleep_fit1))
 # Equal Variance
 plot(sleep_fit1, which = 1)
 bptest(sleep_fit1)
-```
 
-When checking for influential observations, we found a couple of values with relatively high Cook's distance values. However, we decided that they reflected important data that should stay in our model, so we decided to include them anyway. For instance, we thought that the man who slept 3 hours per night and had a GPA of 1.7 was someone we should keep.
-
-```{r}
-#| eval: false
 ########## Checking Influential Observations (Cook's Distance) ##########
 
 cooks.distance(sleep_fit1)
@@ -155,7 +142,7 @@ summary(sleep_fit1)
 
 ### Do we detect problematic multicollinearity?
 
-Do our predictors have high multicollinearity? Many of the predictors chosen are different measures of sleep. For example, midpoint_sleep measures the average midpoint of bedtime and wake time, while we also look at daytime_sleep, which measures minutes napped outside the normal sleep episode. Presumably, a subject who napped more would have a later sleep midpoint. Is this the case? Are some of the chosen predictors redundant for measuring sleep and predicting GPA?
+Do our predictors have high multicollinearity? Many of the predictors chosen are different ways of measuring sleep, which could be related. For example, a subject who napped more (daytime_sleep) would presumably have a later sleep midpoint (midpoint_sleep). So, are some of the chosen predictors redundant for measuring sleep and predicting GPA?
 
 ```{r}
 # plot to look for multicollinearity
@@ -170,7 +157,7 @@ model1 <- lm(term_gpa ~ ., data = mcsleepdf)
 vif(model1)
 ```
 
-The correlation plot showed no strong correlation. The strongest candidates were TotalSleepTime with midpoint_sleep and daytime_sleep, and bedtime_mssd with midpoint_sleep, but all their correlations are below about 0.41, so we are not concerned with multicollinearity. Additionally, none of the VIF's are above 1.4, where the typical warning threshold is 10 or an average above 5, so we are not concerned at all with multicollinearity.
+The correlation plot showed no strong correlation. The strongest candidates were TotalSleepTime with midpoint_sleep and daytime_sleep, and bedtime_mssd with midpoint_sleep, but all their correlations are below about ± 0.41. Additionally, none of the VIF's are above 1.4, where the typical warning threshold is 10 or an average above 5. Thus, we are not concerned at all with multicollinearity.
 
 ### Can we create a good prediction model?
 
@@ -296,7 +283,11 @@ However, the model obtained by best subsets with the "delete-d CV" metric (the d
 
 ## Modeling GPA Using Tobit Regression
 
-Based on our preliminary course based work, we could see that our data was being limited by the 4.0 cap. In the residuals vs. fitted graph, we could see a clean line of data where it's residual was systematically becoming smaller as the line got closer to the cap. Looking at some of the graphs with the response, we wondered if the line should really be more steep but was being flattened out by the limitation. This could affect our research question by negating the true effect of our predictors on the response. The two checks we performed were to ensure that the percentage of censored data points was great enough to warrant using Tobit regression and to make sure that Tobit recognizes the 4.0 cap by not predicting any GPA's above that threshold. We found the ~9% of data at the cap, which is enough that it could be biasing our coefficients towards 0. Out Tobit model did not predict any GPA to be above 4.0 for in sample or using a hypothetical extreme sleep profile. Our conclusions based on our findings are at the end of this section. 
+ Based on our preliminary course based work, we could see that our data was being limited by the 4.0 cap. In the residuals vs. fitted graph, we could see a clean line of data where it's residual was systematically becoming smaller as the line got closer to the cap. We wondered if the cap was flattening out betas. This could affect our research question by negating the true effect of our predictors on the response. The two checks we performed were to ensure that the percentage of censored data points was great enough to warrant using Tobit regression and to make sure that Tobit recognizes the 4.0 cap by not predicting any GPA's above that threshold. We found the ~9% of data at the cap, which is enough that it could be biasing our coefficients towards 0. Out Tobit model did not predict any GPA to be above 4.0 for in-sample or using a hypothetical extreme sleep profile.
+  Through running a right-censored Tobit regression model and comparing its results to our original OLS regression model, we found that there was some flattening because of the hard cap in our OLS model. Holding all other variables constant, the estimated effect of total sleep time increased from +0.075 observed GPA points per additional hour in OLS to +0.080 latent GPA points per additional hour in Tobit. Likewise, holding all other variables constant, the estimated effect of daytime sleep hours shifted downward by ~0.009 GPA points per hour in Tobit compared to OLS, the effect of sleep midpoint hours shifted downward by ~0.004 GPA points per hour, and the effect of bedtime MSSD decreased by ~0.001 GPA points. These changes were relatively slight, however, and none of the coefficients changed signs or statistical significance. Additionally, neither the OLS nor the Tobit regression predicts any GPA above a 4.0. Therefore, due to simplicity in the model, we recommend staying with OLS regression for this particular data set; however, if we were to have data with more extreme sleep profiles, we would select the Tobit regression model since OLS regression predicts GPA’s above a 4.0 at the extremes.
+
+Details are in the [AI-use record](ai-use.qmd).
+
 
 ```{r}
 #| label: setup-tobit
@@ -488,20 +479,7 @@ tibble(
 )
 ```
 
-With 54 of our 631 students (so ~9%) hitting the hard cap of 4.0, there was a visible line making us wonder
-if censoring was making our coefficient slopes unjustifiably smaller than they should be. Through running a right-
-censored Tobit regression model and comparing its results side by side with our original OLS regression findings, we found that
-there was some flattening because of the hard cap in our OLS model. Holding all other variables constant, the estimated effect of
-total sleep time increased from +0.075 observed GPA points per additional hour in OLS to +0.080 latent GPA points per additional
-hour in Tobit. Likewise, holding all other variables constant, the estimated effect of daytime sleep hours shifted downward by ~0.009
-GPA points per hour in Tobit compared to OLS, the effect of sleep midpoint hours shifted downward by ~0.004 GPA points per hour, and
-the effect of bedtime MSSD decreased by ~0.001 GPA points. These changes were relatively slight, however, and none of the coefficients
-changed signs or statistical significance. Therefore, due to simplicity in the model, we recommend staying with OLS regression
-for this particular data set.
 
-In our current data set, neither the OLS nor the Tobit regression predicts any GPA above a 4.0. For model simplicity since the Tobit does not change the coefficients by an extreme order of magnitude, we choose to keep our current OLS model. However, if we were to have a data set with more extreme sleep profiles, we would select the Tobit regression since the OLS regression starts to predict GPA’s above a 4.0 at the extremes.
-
-Details are in the [AI-use record](ai-use.qmd).
 
 ## What this means
 
@@ -562,5 +540,3 @@ Lecture Slides
 HW 3
 
 R documentation
-
-(more citations to come in our final upload)
