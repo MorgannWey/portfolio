@@ -29,11 +29,17 @@ Paste the exact prompts that shaped the extension. Include the customized extens
 ## My decisions
 
 - **Accepted:** What useful advice did you use?
-We are planning on using tobit regression to help address the issue of there being a cap on the response at 4.0. 
+- We are planning on using tobit regression to help address the issue of there being a cap on the response at 4.0. 
 We took a lot of the advice about coding help and what the Tobit outcomes meant conceptually for our data set. It was very helpful in helping us come to conclusions about the usefulness of the Tobit model for our data. 
+- We also cut out the three data points where the participants selected "NA" for their gender. This was because the Tobit would treat NA as another gender category and we wanted the OLS and Tobit to run on the exact same data and categories. 
 
-- **Changed:** What did you adapt to fit your data or goals?  --> we will fill in these bottom two questions as we work on actually implementing the tobit regression. 
+- **Changed:** What did you adapt to fit your data or goals?  --> 
+
+
 - **Rejected or corrected:** What advice was unsuitable, unnecessary, or wrong?
+
+- The Ai recommended that we conclude the Tobit regression model is the model that we should conclude is the best for use. After looking at the change in the betas, we decided to not take this advice because the tobit regression adds complexity for very little change in beta values. We determined that for our current data, we want to continue with our OLS model knowing that if our data included more extreme data pofiles we would probably want to switch to the tobit regression.
+- The Ai 
 
 **Connection to the final case study:** Identify where the extension's method and result appear on the final page and how they strengthen the course-based analysis.
 
