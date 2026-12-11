@@ -1,23 +1,18 @@
 ---
 title: "AI Use and Verification"
 description: "A concise record of AI-supported work on this project."
-author: "Replace with all group members' names"
+author: "Cosette Arnoldsen, Morgan Weyland, Isaac Smith"
 ---
-
-This page is a work log, not a second report. Short bullets are welcome. It is separate from the final case study and does not count toward the 750 to 1,000 word range.
 
 ## Starting point
 
 **Google Gemini Argon 11/10/2026:** 
 
-**Before using AI for the required extension, briefly state your question, course-based core model, baseline result, and the specific limitation or opportunity you wanted to address.**
-
 Our question is about how sleep habits affect the GPA of college freshmen. Our model we made using corse-based material is: term_gpa_i = 3.5138025 + -0.0298120(demo_gender_i) + 0.0216221(bedtime_mssd_i) + 0.0012581(TotalSleepTime_i) + -0.0011879(midpoint_sleep_i) + -0.0019896(daytime_sleep_i) + ε_i. Our baseline results included a Multiple R-squared value of 0.07515, an Adjusted R-squared value of 0.06775, an F-statistic value of 10.16 on 5 and 625 DF, and a p-value of 2.282e-09.
+
 Built into the data structure is the fact that no one can get above a 4.0, so there was a cap imposed on the response. Also, in the data the majority of points were between 6-8 hours of sleep, meaning that we had less data points for the extremes. We wanted a solution to improve at least one of these two problems.  
 
 ## Substantive prompts
-
-Paste the exact prompts that shaped the extension. Include the customized extension-selection prompt from the checkpoint and any important implementation follow-ups. Delete unused prompt blocks.
 
 > I am creating a regression case study in R and Quarto. My question is whether sleep time affects GPA in first year college freshmen. The response is GPA, the main predictors are total sleep time, daytime sleep, bedtime consistency, midpoint sleep, and gender, and my course-based core model is (in R code) lm(formula = term_gpa ~ demo_gender + bedtime_mssd + TotalSleepTime + midpoint_sleep + daytime_sleep, data = sleep_data). My main result so far is that there seems to be some slight association. I found this limitation: since GPA is capped out at 4.0, so there is a hard line at 4.0. Also, since the majority of students got between 6 and 8 our of sleep per night we don't have as much data about the extremes. Suggest three feasible extensions that keep the core analysis connected to regression methods taught in my class. One option may be a model not taught in class used as a comparator. For each, explain how it strengthens the same research question, how its result would enter the final case study, the implementation steps, and two ways I could verify it. Do not choose for me. Please list the pros and cons of each selection. 
 
@@ -29,32 +24,55 @@ Paste the exact prompts that shaped the extension. Include the customized extens
 ## My decisions
 
 - **Accepted:** What useful advice did you use?
-We are planning on using tobit regression to help address the issue of there being a cap on the response at 4.0. 
+- We are planning on using tobit regression to help address the issue of there being a cap on the response at 4.0. 
+We took a lot of the advice about coding help and what the Tobit outcomes meant conceptually for our data set. It was very helpful in helping us come to conclusions about the usefulness of the Tobit model for our data. 
+- We also cut out the three data points where the participants selected "NA" for their gender. This was because the Tobit would treat NA as another gender category and we wanted the OLS and Tobit to run on the exact same data and categories. 
 
-- **Changed:** What did you adapt to fit your data or goals?  --> we will fill in these bottom two questions as we work on actually implementing the tobit regression. 
+- **Changed:** What did you adapt to fit your data or goals?  --> 
+
+
+- The Ai recommended that we conclude the Tobit regression model is the model that we should conclude is the best for use. After looking at the change in the betas, we decided to not take this advice because the tobit regression adds complexity for very little change in beta values. We determined that for our current data, we want to continue with our OLS model knowing that if our data included more extreme data pofiles we would probably want to switch to the tobit regression.
+
 - **Rejected or corrected:** What advice was unsuitable, unnecessary, or wrong?
 
-**Connection to the final case study:** Identify where the extension's method and result appear on the final page and how they strengthen the course-based analysis.
+- There were several points where the Ai made mistakes in the coding that we either had to figure out ourselves or ask for help debugging. For example, in a couple places they passed a NULL into NewData = NULL which made it so R was unable to find the object Demo_gender, which caused some issues. We were able to fix the code so R was again able to find demo_gender. 
+- The Ai also messed up the sign on some of the percentages or ouput, which led to inaccurate interpreations of the coefficients. I made sure to check the correct sign before concluding that the tobit regression made a beta value change signs.
+
+**Connection to the final case study:**
+
+The extension's result are any output, graphs, or paragraphs that have to do with the tobit regression model we created. Any discussion about predictions that pass the 4.0 cutoff value or explanations about why we choose to stay with our OLS model based off of our Tobit findings are also extension results. All the coding that has to do with the Tobit regression is our method. This code is completely contained in the section labeled "Modeling GPA Using Tobit Regression", ending with the section "Conclusions".
+
+Our extension strengthens the course-based analysis because we were concerned that the cap was biasing the beta values much lower than they should be. The cap also messed with some of our assumptions such as equal variance. The cap systematically decreased the residual values as the line approached the cap. After doing the Tobit regression analysis, we were able to compare the models and conclude that our OLS model is usuable without too much bias or worry about assumptions such as Equal variance. The tobit regression greatly improved our confidence about the quality of our OLS regression model.
 
 ## Independent verification
 
-1. **Check and result:** Our first check will be to calculate the proportion of students who got a 4.0 to see if the censoring on the response is substantial. If they are, we will make sure that the Tobit slope magnitudes are systematically larger than the ordinary least squares slopes that we got. 
-2. **Check and result:** Our second check will be to compare predicted values from the core model to the tobit model to ensure that the computer eliminates predictions that are greater than a GPA of 4.0.
+1. Our first check will be to calculate the proportion of students who got a 4.0 to see if the censoring on the response is substantial an the Tobit regression is therefore warranted. 
 
-Link or cite verification sources where appropriate. A second AI response does not count as independent verification.
+54 of the 631 students hits the 4.0 cap. This is 54/631 = 8.56% of the total students. This is a moderate amount of censoring that could bias our predicted Beta hats towards zero. Therefore, Tobit is warranted to check and see if the censoring could have a large effect on the predicted betas. 
+
+
+2. Our second check will be to compare predicted values from the core model to the tobit model to ensure that the computer eliminates predictions that are greater than a GPA of 4.0.
+
+For our current data, the Tobit model does not predict any GPA above a 4.0. However, that is not surprising and I wanted to check if the tobit would censor the extreme sleep profiles to keep predictions less than a 4.0. So, I tested the tobit using an imaginary student who averaged 10 hours of sleep a night, had a 3am midpoint sleep, and zero daytime sleep. While our OLS model predicted a GPA of 4.05, the Tobit regression model predicted a GPA of 3.85, below our 4.0 threshold. Since the Tobit predictions stayed under the 4.0 cap for both in-sample predictions and an out of sample extreme sleep profile prediction, the Tobit cap appears to work. 
+
 
 ## Remaining limitation
 
-**State one important uncertainty, failure mode, or limitation that remains.**
-With this model, we are still not addressing the fact that we have less data about the extremes. 
+With this model, we are still not addressing the fact that we have less data about the extremes. The real life effect of sleep could be distributed non-linearly, possibly with a logistic-like curve that begins very low for students who get less than 4-5 hours of sleep. For these students, an extra hour of sleep probably would have a larger effect on GPA then students since every our brings them closer to the amount of sleep their brain needs to be able to process and learning new information. The effect of one extra hour of sleep for students who average about 8-9 hours of sleep where an extra hour is probably much less than sleep-deprived students. For these students, an extra hour of sleep probably does not have as big of an effect on the ability of their mind to absorb their classwork. 
+
 
 ## Other AI use, if any
 10/23/2026: AI was used to help create the graphic included in our project proposal.
+10/23/2026: Searched "How to turn a column of 0s and 1s into categorical data with new lablels tidyverse R"
+10/23/2026: Searched "reading in a csv from a url location with read_csv R"
+10/23/2026: Researched how to use ~, ./, and ../ in relative paths
 11/10/2026: Used Google Gemini search overview to help answer questions of how to become a contributer to a project on GitHub and how to add people as contributers.
 12/9/2026: Debugging error "variable lengths differ" for CV
 12/9/2026: Looked up function of %in% operator
 12/9/2026: Checking how to do "which = 1, which = 2 plots, etc."
 12/9/2026: Looking up which package contains the avPlots() function
 12/9/2026: Looking up which package contains the bptest() function
+12/10/2026: Searched "how to download a github repository as a zip file"
+12/10/2026: Searched "how do I make a boxplot with labels in r using ggplot"
 
-**Briefly disclose earlier debugging, proofreading, or other AI assistance. Write “None” if there was no other use.**
+We used AI to verify our conclusion paragraphs about our Tobit regression findings were accurate and not saying any untrue information.
