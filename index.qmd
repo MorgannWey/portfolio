@@ -486,11 +486,9 @@ tibble(
 
 ## What this means
 
-After all our analyses, we found that good sleep habits are associated with a higher end of term GPA. Specifically, earlier midpoint sleep and higher total sleep time.
+After all our analyses, we found that good sleep habits are associated with a higher end of term GPA. Specifically, earlier midpoint sleep and higher total sleep time. On average, a one minute increase in time slept was associated with a 0.00157 increase in GPA, and a one minute increase in midpoint sleep time is associated with a 0.00010 decrease in average GPA, holding all else constant. These are both significant since their p-values of 0.00011 and 0.00044 < 0.05.
 
-The design had several limitations. The one we addressed was that GPA caps out at 4.0. The positive association suggests that GPA should increase as sleep increases, but once the model hits 4.0, students could get more sleep but there's nowhere for GPA to increase. Additionally, most students got between 5 and 8 hours of sleep, so our model is not very well trained on the extremes, and therefore doesn't predict them well. Lastly, GPA is dependent on many factors, and trying to predict it with just sleep data will never give us the full picture and a prediction that's too accurate. 
-
-In a similar vein, a helpful step would be to get more data. Getting more variables that likely influence a student's GPA could transform this model from slightly accurate to genuinely helpful in predicting.
+The design had several limitations. The one we addressed was that GPA caps out at 4.0. Additionally, most students got between 5 and 8 hours of sleep, so our model is not very well trained on the extremes. Maybe if we had more data there, we would see a non-linear fit would be optimal. Lastly, GPA is dependent on many factors, and trying to predict it with just sleep data won't be accurate for every case. If we had more time and resources, we would measure additional factors that also influence GPA and add them to our model.
 
 ## Data and code
 
