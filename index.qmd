@@ -10,9 +10,9 @@ description: "Students at Brigham Young University analyze sleep and GPA data to
 
 ## The question
 
-We're interested in creating a model that will help students understand what sleep habits are associated with higher or lower end-of-term GPA for a first-year university student. In addition to studying total sleep time, we wanted to look at other sleep habit variables such as when students are going to bed (average bedtime) and how much they're sleeping in the day and how that is associated with GPA. In addition, we wanted to examine the relationship between gender, sleep habits, and GPA to see whether the association between sleep habits and GPA differed by gender.
+We're interested in creating a model that will help students understand what sleep habits are associated with higher or lower end-of-term GPA for a first-year university student. In addition to studying total sleep time, we looked at other sleep habit variables such as average bedtime and daytime nap length, and how they are associated with GPA. In addition, we wanted to examine the relationship between gender, sleep habits, and GPA to see whether the association between sleep habits and GPA differed by gender.
 
-Our data source is from a study that tracked sleep data and GPA for first-year students at Carnegie Mellon, Notre Dame, and the University of Washington. One limitation is that the data did not come from a random sample of college students, so it may not be representative of the whole population.
+Data came from a study that tracked sleep data and GPA for first-year students at Carnegie Mellon, Notre Dame, and the University of Washington. One limitation is that the data did not come from a random sample of college students, so it may not be representative of the whole population.
 
 Units are defined as follows:
 ```{r}
@@ -155,7 +155,7 @@ summary(sleep_fit1)
 
 ### Do we detect problematic multicollinearity?
 
-Do our predictors have high multicollinearity? Many of the predictors chosen are different measures of sleep. For example, midpoint_sleep measures the average midpoint of bedtime and wake time, while we also look at daytime_sleep, which measures minutes napped outside the normal sleep episode. Presumably, a subject who napped more would have a later sleep midpoint. Is this the case? Are some of the chosen predictors redundant for measuring sleep and predicting GPA?
+Do our predictors have high multicollinearity? Many of the predictors chosen are different ways of measuring sleep, which could be related. For example, a subject who napped more (daytime_sleep) would presumably have a later sleep midpoint (midpoint_sleep). So, are some of the chosen predictors redundant for measuring sleep and predicting GPA?
 
 ```{r}
 # plot to look for multicollinearity
@@ -170,7 +170,7 @@ model1 <- lm(term_gpa ~ ., data = mcsleepdf)
 vif(model1)
 ```
 
-The correlation plot showed no strong correlation. The strongest candidates were TotalSleepTime with midpoint_sleep and daytime_sleep, and bedtime_mssd with midpoint_sleep, but all their correlations are below about 0.41, so we are not concerned with multicollinearity. Additionally, none of the VIF's are above 1.4, where the typical warning threshold is 10 or an average above 5, so we are not concerned at all with multicollinearity.
+The correlation plot showed no strong correlation. The strongest candidates were TotalSleepTime with midpoint_sleep and daytime_sleep, and bedtime_mssd with midpoint_sleep, but all their correlations are below about ± 0.41. Additionally, none of the VIF's are above 1.4, where the typical warning threshold is 10 or an average above 5. Thus, we are not concerned at all with multicollinearity.
 
 ### Can we create a good prediction model?
 
