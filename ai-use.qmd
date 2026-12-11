@@ -47,6 +47,8 @@ We took a lot of the advice about coding help and what the Tobit outcomes meant 
 
 The extension's result are any output, graphs, or paragraphs that have to do with the tobit regression model we created. Any discussion about predictions that pass the 4.0 cutoff value or explanations about why we choose to stay with our OLS model based off of our Tobit findings are also extension results. All the coding that has to do with the Tobit regression is our method. This code is completely contained in the section labeled "Modeling GPA Using Tobit Regression", ending with the section "Conclusions".
 
+Our extension strengthens the course-based analysis because we were concerned that the cap was biasing the beta values much lower than they should be. The cap also messed with some of our assumptions such as equal variance. The cap systematically decreased the residual values as the line approached the cap. After doing the Tobit regression analysis, we were able to compare the models and conclude that our OLS model is usuable without too much bias or worry about assumptions such as Equal variance. The tobit regression greatly improved our confidence about the quality of our OLS regression model.
+
 
 
 ## Independent verification
