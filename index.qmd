@@ -177,6 +177,9 @@ colMeans(rmse_matrix)
 
 **Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
 
+
+Based on our preliminary course based work, we could see that our data was being limited by the 4.0 cap. In the residuals vs. fitted graph, we could see a clean line of data where it's residual was systematically becoming smaller as the line got closer to the cap. Looking at some of the graphs with the response, we wondered if the line should really be more steep but was being flattened out by the limitation. This could affect our research question by negating the true effect of our predictors on the response. The two checks we performed were to ensure that the percentage of censored data points was great enough to warrant using Tobit regression and to make sure that Tobit recognizes the 4.0 cap by not predicting any GPA's above that threshold. We found the ~9% of data at the cap, which is enough that it could be biasing our coefficients towards 0. Out Tobit model did not predict any GPA to be above 4.0 for in sample or using a hypothetical extreme sleep profile. Our conclusions based on our findings are at the end of this section. 
+
 ```{r}
 
 #| label: setup-tobit
