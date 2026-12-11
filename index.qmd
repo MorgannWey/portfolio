@@ -10,7 +10,7 @@ description: "Students at Brigham Young University analyze sleep and GPA data to
 
 ## The question
 
-We're interested in creating a model that will help students understand what sleep habits are associated with higher or lower end-of-term GPA for a first-year university student. In addition to studying total sleep time, we looked at other sleep habit variables such as average bedtime and daytime nap length, and how they are associated with GPA. In addition, we wanted to examine the relationship between gender, sleep habits, and GPA to see whether the association between sleep habits and GPA differed by gender.
+We're interested in creating a model that will help students understand what sleep habits are associated with higher or lower end-of-term GPA for a first-year university student. In addition, we want to examine the relationship between gender, sleep habits, and GPA to see whether the association between sleep habits and GPA differs by gender.
 
 Data came from a study that tracked sleep data and GPA for first-year students at Carnegie Mellon, Notre Dame, and the University of Washington. One limitation is that the data did not come from a random sample of college students, so it may not be representative of the whole population.
 
@@ -33,8 +33,6 @@ kable(variables, caption = "Variable descriptions")
 ```
 
 ## What the baseline shows
-
-We're interested specifically in how sleep habits are associated with GPA and in the interaction effect of gender and sleep habits on GPA, so that's how we fit our baseline model.
 
 ```{r}
 # loading packages
@@ -71,9 +69,8 @@ sleep_fit1 <- lm(
 
 summary(sleep_fit1)
 ```
-In terms of LINE assumptions, our model appeared reasonably linear, likely essentially independent based on critical thinking, some skewness in the residual plot, and a pattern of greater to lesser spread in the fitted vs. residual plot (likely caused by hard cap of 4.0 GPA causing less variance for students with high values on measures that improve GPA). Despite the skewness of the residuals and uneven variance shown in the fitted vs. residual plot, we will proceed with caution and hope that our model will still be somewhat helpful despite not meeting all assumptions perfectly.
 
-When checking for influential observations, we found a couple of values with relatively high Cook's distance values. However, we decided that they reflected important data that should stay in our model, so we decided to include them anyway. For instance, we thought that the man who slept 3 hours per night and had a GPA of 1.7 was someone we should keep.
+We're interested specifically in how sleep habits are associated with GPA and in the interaction effect of gender and sleep habits on GPA, so that's how we fit our baseline model. (See code block below for assumption checks)
 
 ```{r}
 #| eval: false
@@ -96,6 +93,8 @@ shapiro.test(resid(sleep_fit1))
 plot(sleep_fit1, which = 1)
 bptest(sleep_fit1)
 
+# In terms of LINE assumptions, our model appeared reasonably linear, likely essentially independent based on critical thinking, some skewness in the residual plot, and a pattern of greater to lesser spread in the fitted vs. residual plot. Despite the skewness of the residuals and uneven variance shown in the fitted vs. residual plot, we will proceed with caution and hope that our model will still be somewhat helpful despite not meeting all assumptions perfectly.
+
 ########## Checking Influential Observations (Cook's Distance) ##########
 
 cooks.distance(sleep_fit1)
@@ -104,11 +103,11 @@ median(cooks.distance(sleep_fit1))
 max(cooks.distance(sleep_fit1))
 
 plot(sleep_fit1, which = 5)
+
+# When checking for influential observations, we found a couple of values with relatively high Cook's distance values. However, we decided that they reflected important data and should stay in our model. For instance, we thought that the man who slept 3 hours per night and had a GPA of 1.7 was someone we should keep.
 ```
 
-Essentially, we're analyzing whether sleep has an effect on GPA, using many different measures of sleep. So first, we graph a single, simple measure of sleep-- hours of sleep per night in the first month of the term with the end of term GPA. Fitting this with a linear model, we see a slight positive correlation (0.123) between the two. The p-value is 1.54e-07 \< $\alpha= 0.05$.
-
-We further explored by making a simple model with all the variables that measured sleep, plus gender, to see there were any differences for different levels of that categorical variable. The significant predictors at $\alpha = 0.05$ were TotalSleepTime, midpoint_sleep, daytime_sleep, and the gender:midpoint_sleep interaction. However, all the Beta estimates were very small: none of the largest three, which were over 10 or 100 times the next largest estimate, were significant. However, something in this model is valuable for prediction, since it's p-value of 3.709e-09 \< $\alpha = 0.05$. This model had a lot of noise, so our next steps are to narrow down the predictors.
+The significant predictors at $\alpha = 0.05$ were TotalSleepTime, midpoint_sleep, daytime_sleep, and the gender:midpoint_sleep interaction. However, all the Beta estimates were very small: none of the largest three, which were over 10 or 100 times the next largest estimate, were significant. However, something in this model is valuable for prediction, since it's p-value of 3.709e-09 \< $\alpha = 0.05$. This model had a lot of noise, so our next steps are to narrow down the predictors.
 
 Additionally, the 4.0 GPA cap as the highest you can get messes with the regression. An AI-assisted Tobit regression would address this problem.
 
@@ -133,8 +132,6 @@ sleep_df |>
   coef()
 
 summary(lm(term_gpa ~ hours, data = mutate(sleep_df, hours = TotalSleepTime/60)))
-
-summary(sleep_fit1)
 ########## End of EDA ##########
 ```
 
@@ -159,9 +156,9 @@ vif(model1)
 
 The correlation plot showed no strong correlation. The strongest candidates were TotalSleepTime with midpoint_sleep and daytime_sleep, and bedtime_mssd with midpoint_sleep, but all their correlations are below about ± 0.41. Additionally, none of the VIF's are above 1.4, where the typical warning threshold is 10 or an average above 5. Thus, we are not concerned at all with multicollinearity.
 
-### Can we create a good prediction model?
+### Can we create a model that is good at predicting?
 
-One of our main goals in our analysis was to create a model that is good as possible at prediction. In order to do that, we first started by performing a best subsets selection process based on 10-fold CV RMSE. However, this gave us a strange answer, it recommended using an intercept-only model. In order to verify if this really was the best answer or an error in code, we calculated a few other potential models using other metrics for best subsets selection, then ran 10-fold cross-validation at 500 reps with all of them to discover which truly has the best out-of-sample RMSE.
+One of our main goals in our analysis was to create a model that is good at prediction. In order to do that, we first started by performing best subsets selection based on 10-fold CV RMSE. However, this gave us a strange answer; it recommended using an intercept-only model. In order to verify if this really was the best answer or an error in code, we calculated a few other potential models using other metrics for best subsets selection, then ran 10-fold cross-validation at 500 reps to discover which truly has the best out-of-sample RMSE.
 
 ```{r}
 x <- as_tibble(sleep_fit1$x)  # extracting design matrix
@@ -274,12 +271,18 @@ rmse_matrix |>
   )  # creating boxplot with labels for CV results
 
 colMeans(rmse_matrix)
-summary(best_subsets_delete_d_cv$BestModel)
 ```
 
-Ultimately, we found that the model of the four we compared with the lowest average cross-validated RMSE was the AIC best subsets model, which contained 6 predictors (bedtime_mssd, TotalSleepTime, midpoint_sleep, daytime_sleep, demo_gender:TotalSleepTime, and demo_gender:midpoint_sleep). H
+Ultimately, we found that the model of the four we compared with the lowest average cross-validated RMSE was the AIC best subsets model.
 
-However, the model obtained by best subsets with the "delete-d CV" metric (the default for bestglm() if IC is set to "CV") performed only slightly worse than the AIC best subsets, and was second overall. Because this model is much more parsimonious (containing only TotalSleepTime and midpoint_sleep as predictors), it seems like the best choice for a simple, easy-to-use model that most accurately predicted GPA for students.
+```{r}
+summary(best_subsetsAIC$BestModel)
+```
+
+However, the model obtained with the "delete-d CV" metric (the default for bestglm(IC = "CV")) performed only slightly worse than the AIC best subsets. Because this model is much more parsimonious (containing only 2 predictors), it seems like the best choice for a simple model that most accurately predicted GPA for students.
+```{r}
+summary(best_subsets_delete_d_cv$BestModel)
+```
 
 ## Modeling GPA Using Tobit Regression
 
