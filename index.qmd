@@ -16,7 +16,26 @@ This template suggests one way to tell the story. You may rename, combine, or re
 
 We're interested in creating a model that will help students understand what sleep habits are associated with higher or lower end-of-term GPA for a first-year university student. In addition to studying total sleep time, we wanted to look at other sleep habit variables such as when students are going to bed (average bedtime) and how much they're sleeping in the day and how that is associated with GPA. In addition, we wanted to examine the relationship between gender, sleep habits, and GPA to see whether the association between sleep habits and GPA differed by gender. 
 
-Our data source is from a study that tracked sleep data and GPA for first-year students at Carnegie Mellon, Notre Dame, and the University of Washington. One limitation is that the data did not come from a random sample of college students, so it may not be representative of the whole population.
+Our data source is from a study that tracked sleep data and GPA for 634 first-year students at Carnegie Mellon, Notre Dame, and the University of Washington. One limitation is that the data did not come from a random sample of college students, so it may not be representative of the whole population.
+
+Units are defined as follows:
+```{r}
+library(knitr)
+library(tibble)
+
+variables <- tribble(
+  ~Variable, ~Description,
+  "demo_gender", "Gender of the subject (male = 0, female = 1), as reported by their institution.",
+  "bedtime_mssd", "Mean successive squared difference of bedtime. This measures bedtime variability, and is calculated as the average of the squared difference of bedtime on consecutive nights. For example, if we had four successive nights of sleep, we calculated bedtime MSSD by computing the average of (night 2 bedtime – night 1 bedtime)^2, (night 3 bedtime – night 2 bedtime)^2, and (night 4 bedtime – night 3 bedtime)^2. Times are in units of hours. Compared to calculating standard deviation, this looks at change from day to day, not change relative to an overall mean",
+  "TotalSleepTime", "Average time in bed (the difference between wake time and bedtime) minus the length of total awake/restlessness in the main sleep episode, in minutes",
+  "midpoint_sleep", "Average midpoint of bedtime and wake time, in minutes after 11 pm (for example, 364 is 5:04 am)",
+  "daytime_sleep", "Average sleep time outside of the range of the main sleep episode, including short naps or sleep that occurred during the daytime, in minutes",
+  "cum_gpa", "Cumulative GPA (out of 4.0), for semesters before the one being studied. (Since these students are first-years during their spring semester, this is usually just their fall GPA. UW has quarters, so this includes both fall and winter quarters at UW.)",
+  "term_gpa", "End-of-term GPA (out of 4.0) for the semester being studied",
+)
+
+kable(variables, caption = "Variable descriptions")
+```
 
 ## What the baseline shows
 
@@ -89,12 +108,10 @@ sleep_df |>
   lm(term_gpa ~ hours, data = _) |>
   coef()
 
-summary(lm(sleep_df))
-
 ########## End of EDA ##########
 ```
 
-Essentially, we're analyzing whether sleep has an effect on GPA, using many different measures of sleep. So first, we graph a single, simple measure of sleep-- hours of sleep per night in the first month of the term with the end of term GPA. Fitting this with a linear model, we see a slight positive correlation (0.123) between the two. The p-value of <2.2e-16 < $\alpha= 0.05$, so the model helps. This alligns with logic: more sleep aids in higher grades.
+Essentially, we're analyzing whether sleep has an effect on GPA, using many different measures of sleep. So first, we graph a single, simple measure of sleep-- hours of sleep per night in the first month of the term with the end of term GPA. Fitting this with a linear model, we see a slight positive slope (0.123) between the two. The p-value of <2.2e-16 < $\alpha= 0.05$, so the model helps. This alligns with logic: more sleep is associated with higher grades.
 
 We further explored by making a simple model with all the variables that measured sleep, plus gender, to see there were any differences for different levels of that categorical variable. The significant predictors at $\alpha = 0.05$ were TotalSleepTime, midpoint_sleep, daytime_sleep, and the gender:midpoint_sleep interaction. However, all the Beta estimates were very small: none of the largest three, which were over 10 or 100 times the next largest estimate, were significant. However, something in this model is valuable for prediction, since it's p-value of 3.709e-09 < $\alpha = 0.05$. This model had a lot of noise, so our next steps are to narrow down the predictors.
 
@@ -102,21 +119,17 @@ Additionally, the 4.0 GPA cap as the highest you can get messes with the regress
 
 ## Going beyond the baseline
 
-**Use two STAT 330 method families. Give each part a descriptive heading that states the question or finding, not an assignment label. Explain why you chose each method, how you checked it, and what it adds to the answer.**
-
 ### Do our predictors have high multicollinearity?
 
 Many of the predictors chosen are different measures of sleep. For example, midpoint_sleep measures the average midpoint of bedtime and wake time, while we also look at daytime_sleep, which measures minutes napped outside the normal sleep episode. Presumably, a subject who napped more would have a later sleep midpoint. Is this the case? Are some of the chosen predictors redundant for measuring sleep and predicting GPA?
-
-**Present one method and its most useful evidence.**
 
 ```{r}
 # plot to look for multicollinearity
 mcsleepdf <- sleep_df[, -1] # take out gender bc it's not numerical
 corrplot::corrplot(cor(mcsleepdf), method = "circle", type = "upper", diag = FALSE)
-cor(mcsleepdf$TotalSleepTime, mcsleepdf$midpoint_sleep)  # 0.3
-cor(mcsleepdf$TotalSleepTime, mcsleepdf$daytime_sleep)  # 0.29
-cor(mcsleepdf$bedtime_mssd, mcsleepdf$midpoint_sleep)  # 0.4
+cor(mcsleepdf$TotalSleepTime, mcsleepdf$midpoint_sleep)  # -0.3
+cor(mcsleepdf$TotalSleepTime, mcsleepdf$daytime_sleep)  # -0.29
+cor(mcsleepdf$bedtime_mssd, mcsleepdf$midpoint_sleep)  # -0.4
 
 # VIF
 model1 <- lm(term_gpa ~ ., data = mcsleepdf)
@@ -126,7 +139,7 @@ vif(model1)
 The correlation plot showed no strong correlation. The strongest candidates were TotalSleepTime with midpoint_sleep and daytime_sleep, and bedtime_mssd with midpoint_sleep, but all their correlations are below 0.41, so we are not concerned with multicollinearity. Additionally, none of the VIF's are above 1.4, where the typical warning threshold is 10 or an average above 5, so we are not concerned at all with multicollinearity.
 
 ### Are ALL the predictors significant?
-
+*add: why we chose this method, how we checked it, and what it adds to the answer
 
 ```{r}
 x <- as_tibble(sleep_fit1$x) #Extracting design matrix
@@ -164,7 +177,7 @@ boxplot(rmse_matrix)
 colMeans(rmse_matrix)
 ```
 
-## A new direction with AI
+## Modeling GPA Using Tobit Regression
 
 **Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
 
@@ -336,7 +349,7 @@ In our current data set, neither the OLS nor the Tobit regression predicts any G
 
 Details are in the [AI-use record](ai-use.qmd).
 
-## What this means
+## Conclusions
 
 **Answer the research question directly. Distinguish statistical evidence from practical importance, state the most consequential limitations, and suggest one sensible next step. Avoid causal claims unless the study design supports them.**
 
