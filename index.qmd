@@ -6,7 +6,7 @@ date: last-modified
 description: "Students at Brigham Young University analyze sleep and GPA data to determine the relationship between sleep habits and GPA for first-year university students in the United States, including analyzing the effect of gender on the prediction."
 ---
 
-**Narrative word count:** Replace with a number from 750 to 1,000. 789
+**Narrative word count:** 968
 
 ## The question
 
