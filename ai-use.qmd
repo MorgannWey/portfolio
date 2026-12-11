@@ -36,10 +36,12 @@ We took a lot of the advice about coding help and what the Tobit outcomes meant 
 - **Changed:** What did you adapt to fit your data or goals?  --> 
 
 
+- The Ai recommended that we conclude the Tobit regression model is the model that we should conclude is the best for use. After looking at the change in the betas, we decided to not take this advice because the tobit regression adds complexity for very little change in beta values. We determined that for our current data, we want to continue with our OLS model knowing that if our data included more extreme data pofiles we would probably want to switch to the tobit regression.
+
 - **Rejected or corrected:** What advice was unsuitable, unnecessary, or wrong?
 
-- The Ai recommended that we conclude the Tobit regression model is the model that we should conclude is the best for use. After looking at the change in the betas, we decided to not take this advice because the tobit regression adds complexity for very little change in beta values. We determined that for our current data, we want to continue with our OLS model knowing that if our data included more extreme data pofiles we would probably want to switch to the tobit regression.
-- The Ai 
+- There were several points where the Ai made mistakes in the coding that we either had to figure out ourselves or ask for help debugging. For example, in a couple places they passed a NULL into NewData = NULL which made it so R was unable to find the object Demo_gender, which caused some issues. We were able to fix the code so R was again able to find demo_gender. 
+- The Ai also messed up the sign on some of the percentages or ouput, which led to inaccurate interpreations of the coefficients. I made sure to check the correct sign before concluding that the tobit regression made a beta value change signs.
 
 **Connection to the final case study:** Identify where the extension's method and result appear on the final page and how they strengthen the course-based analysis.
 
