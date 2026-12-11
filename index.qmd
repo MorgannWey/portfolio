@@ -14,7 +14,6 @@ We're interested in creating a model that will help students understand what sle
 
 Data came from a study that tracked sleep data and GPA for first-year students at Carnegie Mellon, Notre Dame, and the University of Washington. One limitation is that the data did not come from a random sample of college students, so it may not be representative of the whole population.
 
-Units are defined as follows:
 ```{r}
 library(knitr)
 library(tibble)
@@ -35,7 +34,7 @@ kable(variables, caption = "Variable descriptions")
 
 ## What the baseline shows
 
-The first step is loading in and cleaning in our data. We're interested specifically in how sleep habits are associated with GPA and in the interaction effect of gender and sleep habits on GPA, so that's how we fit our baseline model.
+We're interested specifically in how sleep habits are associated with GPA and in the interaction effect of gender and sleep habits on GPA, so that's how we fit our baseline model.
 
 ```{r}
 # loading packages
@@ -72,16 +71,9 @@ sleep_fit1 <- lm(
 
 summary(sleep_fit1)
 ```
+In terms of LINE assumptions, our model appeared reasonably linear, likely essentially independent based on critical thinking, some skewness in the residual plot, and a pattern of greater to lesser spread in the fitted vs. residual plot (likely caused by hard cap of 4.0 GPA causing less variance for students with high values on measures that improve GPA). Despite the skewness of the residuals and uneven variance shown in the fitted vs. residual plot, we will proceed with caution and hope that our model will still be somewhat helpful despite not meeting all assumptions perfectly.
 
-The next step is to check our model LINE assumptions for our baseline model as well as checking if there are any influential observations.
-
-When looking at linearity, the model appeared reasonably linear in the AV plots, although the fitted vs residual plot showed a slight bit of curvature.
-
-We assume that the independence assumption is reasonably well met, although we acknowledge there could be some minor dependence based on the school the student went to and which study they were a part of. Overall, though, that shouldn't affect our assumption too badly.
-
-The histogram of residuals showed left skewness, but other than that it was at least unimodal and fairly bell-shaped. The normality assumption is not perfectly met, so we will proceed with caution.
-
-For equal variance, the fitted vs. residual pattern shows a clear pattern of greater spread on the left and tighter spread around the line on the right. This is likely due to the hard cap of GPA at 4.0, and students with high values on measures associated with high gpa thus having less variance in possible scores. Despite the uneven variance shown in the fitted vs. residual plot, we will proceed with caution and hope that our model will still be somewhat helpful despite not meeting all assumptions perfectly.
+When checking for influential observations, we found a couple of values with relatively high Cook's distance values. However, we decided that they reflected important data that should stay in our model, so we decided to include them anyway. For instance, we thought that the man who slept 3 hours per night and had a GPA of 1.7 was someone we should keep.
 
 ```{r}
 #| eval: false
@@ -103,12 +95,7 @@ shapiro.test(resid(sleep_fit1))
 # Equal Variance
 plot(sleep_fit1, which = 1)
 bptest(sleep_fit1)
-```
 
-When checking for influential observations, we found a couple of values with relatively high Cook's distance values. However, we decided that they reflected important data that should stay in our model, so we decided to include them anyway. For instance, we thought that the man who slept 3 hours per night and had a GPA of 1.7 was someone we should keep.
-
-```{r}
-#| eval: false
 ########## Checking Influential Observations (Cook's Distance) ##########
 
 cooks.distance(sleep_fit1)
