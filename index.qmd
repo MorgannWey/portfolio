@@ -6,11 +6,7 @@ date: last-modified
 description: "Students at Brigham Young University analyze sleep and GPA data to determine the relationship between sleep habits and GPA for first-year university students in the United States, including analyzing the effect of gender on the prediction."
 ---
 
-**Narrative word count:** Replace with a number from 750 to 1,000. 
-
-::: callout-tip
-This template suggests one way to tell the story. You may rename, combine, or reorder headings and add, remove, or move code chunks. Use plots, tables, selected model output, and prose in whatever combination best communicates your evidence. Keep every required part easy to find, use no more than four primary figures or tables, and delete this note and all bold prompts before submitting.
-:::
+**Narrative word count:** Replace with a number from 750 to 1,000.
 
 ## The question
 
@@ -38,8 +34,6 @@ kable(variables, caption = "Variable descriptions")
 ```
 
 ## What the baseline shows
-
-**Describe and justify a simple course-based baseline regression model. Interpret the result that best establishes the rest of the story, including its direction, magnitude, scale, and uncertainty. Explain one limitation or unresolved pattern that motivates deeper analysis.**
 
 ```{r}
 library(tidyverse)
@@ -110,6 +104,8 @@ sleep_df |>
 
 ########## End of EDA ##########
 ```
+
+**DELETE BEFORE SUBMITTING Describe and justify a simple course-based baseline regression model. Interpret the result that best establishes the rest of the story, including its direction, magnitude, scale, and uncertainty. Explain one limitation or unresolved pattern that motivates deeper analysis.**
 
 Essentially, we're analyzing whether sleep has an effect on GPA, using many different measures of sleep. So first, we graph a single, simple measure of sleep-- hours of sleep per night in the first month of the term with the end of term GPA. Fitting this with a linear model, we see a slight positive slope (0.123) between the two. The p-value of <2.2e-16 < $\alpha= 0.05$, so the model helps. This alligns with logic: more sleep is associated with higher grades.
 
